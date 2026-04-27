@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.git/
+.git-kmarketing/
+kmarketing_gitdb/
+
+# Build
+dist/
+.next/
+.turbo/
+out/
+*.tsbuildinfo
+_tmp_*
+
+# Local backups
+backups/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Prisma
+prisma/migrations/**/migration_lock.toml
+
+# Docker
+docker-compose.override.yml
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.backup
