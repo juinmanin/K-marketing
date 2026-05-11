@@ -1,0 +1,27 @@
+{
+  "name": "kexport-app",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:web:direct": "node scripts/dev-web-direct.mjs 3000",
+    "simulate:kexport": "node scripts/simulate-kexport-flow.mjs",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "db:generate": "pnpm --filter @kexport/api run prisma:generate",
+    "db:migrate": "pnpm --filter @kexport/api run prisma:migrate",
+    "db:studio": "pnpm --filter @kexport/api run prisma:studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0"
+  },
+  "packageManager": "pnpm@9.1.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,107 @@
+// ============================================================
+// KExport App - Prisma Schema v0
+// 한국 수출 지원 플랫폼 데이터베이스 스키마
+// ============================================================
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── Enums ───────────────────────────────────────────────────
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum ProjectStatus {
+  DRAFT
+  PROCESSING
+  READY
+  COMPLETED
+}
+
+// ─── Models ──────────────────────────────────────────────────
+
+/// 사용자 계정 정보
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  company   String?
+  plan      Plan      @default(FREE)
+  projects  Project[]
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+/// 수출 프로젝트 - 제품별로 생성
+model Project {
+  id         String             @id @default(cuid())
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String             @map("user_id")
+  name       String
+  categoryId String             @map("category_id")
+  country    String
+  status     ProjectStatus      @default(DRAFT)
+  files      ProjectFile[]
+  contents   GeneratedContent[]
+  snsPackages SnsPackage[]
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([status])
+  @@map("projects")
+}
+
+/// 프로젝트에 업로드된 파일 (인증서, 이미지 등)
+model ProjectFile {
+  id        String   @id @default(cuid())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String   @map("project_id")
+  fileType  String   @map("file_type")
+  s3Key     String   @map("s3_key")
+  parsed    Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([projectId])
+  @@map("project_files")
+}
+
+/// AI가 생성한 콘텐츠 (상세페이지 HTML 등)
+model GeneratedContent {
+  id        String   @id @default(cuid())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String   @map("project_id")
+  version   Int      @default(1)
+  html      String
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([projectId])
+  @@map("generated_contents")
+}
+
+/// SNS 마케팅 패키지 (인스타그램, 페이스북 등)
+model SnsPackage {
+  id        String   @id @default(cuid())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String   @map("project_id")
+  platform  String
+  caption   String
+  hashtags  String
+  imageKey  String?  @map("image_key")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([projectId])
+  @@map("sns_packages")
+}
